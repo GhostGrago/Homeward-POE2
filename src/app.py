@@ -1,4 +1,4 @@
-"""Guitu | POE2 Companion"""
+"""Homeward | POE2 Companion"""
 
 import json
 import re
@@ -9,7 +9,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageTk
 
-from builds import CLASSES, HOME, match_step, read_pack, write
+from builds import CLASSES, HOME, match_step, migrate, read_pack, write
 from wegame import fetch_hero
 
 MAPS = Path(__file__).resolve().parents[1] / "maps"
@@ -19,11 +19,53 @@ GOLD = "#f7cc86"
 FG = "#dae6eb"
 
 
-def area(path):
+AREA = re.compile(r'Generating level \d+ area "([^"]+)"')
+# The CN 1.0 client logs the localized area name right after generating it.
+SCENE = re.compile(r"\[SCENE\] Set Source \[([^\]]+)\]")
+LEVEL = re.compile(
+    r"\] : (.+?)\s*[（(][^）)]+[）)]\s*(?:目前等级[:：]|is now level)\s*(\d+)"
+)
+GAME_EXE = ("pathofexile_x64.exe", "pathofexile.exe", "pathofexile_x64steam.exe")
+LOG_GUESSES = (
+    r"C:\WeGameApps\rail_apps\流放之路：降临(2002052)\logs\Client.txt",
+    r"C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt",
+    r"C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt",
+)
+
+
+def read_log(path):
+    """Latest area id (lower-case), its localized name and level-up lines."""
     with Path(path).open("rb") as f:
         f.seek(max(0, f.seek(0, 2) - 131072))
-        hits = re.findall(rb'Generating level \d+ area "([^"]+)"', f.read())
-    return hits[-1].decode("utf8", "replace") if hits else ""
+        lines = f.read().decode("utf8", "replace").splitlines()
+    zone, names, levels = "", {}, []
+    for line in lines:
+        if m := AREA.search(line):
+            zone = m[1].lower()
+        elif zone and (m := SCENE.search(line)) and m[1] != "(null)":
+            names[zone] = m[1]
+        elif m := LEVEL.search(line):
+            levels.append((m[1], int(m[2])))
+    return zone, names, levels
+
+
+def area(path):
+    return read_log(path)[0]
+
+
+def find_log():
+    """Client.txt of a running game, else a default install location."""
+    try:
+        import psutil
+
+        for p in psutil.process_iter(["name", "exe"]):
+            if (p.info["name"] or "").lower() in GAME_EXE and p.info["exe"]:
+                log = Path(p.info["exe"]).parent / "logs" / "Client.txt"
+                if log.is_file():
+                    return str(log)
+    except Exception:  # noqa: BLE001 - detection is best effort
+        pass
+    return next((g for g in LOG_GUESSES if Path(g).is_file()), "")
 
 
 class Companion:
@@ -47,9 +89,14 @@ class Companion:
         if self.job not in CLASSES:
             self.job = "Custom"
         self.level = tk.StringVar(value=str(self.cfg.get("level", 1)))
+        log = self.cfg.get("log")
+        self.log = log if log and Path(log).is_file() else None
+        self.names = dict(self.cfg.get("areas") or {})  # learned from Client.txt
+        self.who = self.cfg.get("who", "")
+        self.seen_level = None
         self.pack = None
         self.load()
-        root.title("Guitu  /  POE2 Companion")
+        root.title("Homeward  /  POE2 Companion")
         root.attributes("-topmost", True)
         root.configure(bg=BG)
         scale = max(1, root.winfo_fpixels("1i") / 96)
@@ -71,8 +118,21 @@ class Companion:
     def save(self):
         write(
             self.home / "prefs.json",
-            dict(cn=self.cn, **{"class": self.job}, level=self.lv()),
+            dict(
+                cn=self.cn,
+                **{"class": self.job},
+                level=self.lv(),
+                log=self.log,
+                areas=self.names,
+                who=self.who,
+            ),
         )
+
+    def zname(self, k):
+        v = INDEX[k]
+        if self.cn:
+            return self.names.get(k) or v.get("cn") or v.get("tw") or v["name"]
+        return v["name"].title()
 
     def close(self):
         self.save()
@@ -121,7 +181,7 @@ class Companion:
         t = self.t
         b = self.button
         bar = self.row()
-        self.label(bar, "G U I T U   /   " + t("BUILD", "归途"))
+        self.label(bar, "HOMEWARD" + t("", "  ·  归途"))
         b(bar, t("简体中文", "English"), self.language)
         b(bar, t("Import JSON", "导入攻略"), self.import_pack)
         bar = self.row()
@@ -144,10 +204,7 @@ class Companion:
         self.combo = ttk.Combobox(
             bar,
             values=[t("Select area", "选择区域")]
-            + [
-                k + " · " + (v.get("tw") if self.cn and v.get("tw") else v["name"])
-                for k, v in INDEX.items()
-            ],
+            + [k + " · " + self.zname(k) for k in INDEX],
             state="readonly",
             width=24,
         )
@@ -253,7 +310,7 @@ class Companion:
             )
             return
         if messagebox.askyesno(
-            "Guitu",
+            "Homeward",
             f"{d['class']} · {d['name']}\n{d['steps'][0]['title']}\n"
             + self.t(
                 "Replace the active guide for this class?", "替换该职业的当前攻略？"
@@ -269,25 +326,68 @@ class Companion:
         if self.log:
             self.log = None
         else:
-            self.log = filedialog.askopenfilename(filetypes=[("Client.txt", "*.txt")])
+            found = find_log()
+            if found and messagebox.askyesno(
+                "Client.txt",
+                found + "\n\n" + self.t("Use this game log?", "使用这个游戏日志？"),
+            ):
+                self.log = found
+            else:
+                self.log = (
+                    filedialog.askopenfilename(
+                        filetypes=[("Client.txt", "*.txt")],
+                        initialdir=str(Path(found).parent) if found else None,
+                    )
+                    or None
+                )
         self.seen = ""
+        self.who = ""
+        self.seen_level = None
+        self.save()
         self.ui()
 
     def tick(self):
         if self.log:
             try:
-                z = area(self.log)
+                z, names, levels = read_log(self.log)
             except OSError:
                 self.log = None
                 self.ui()
                 self.head.config(text=self.t("Log unavailable", "日志不可读"))
             else:
+                self.learn(names)
+                self.follow(levels)
                 if z and z != self.seen:
                     self.seen = z
                     self.move(z)
         self.root.after(1500, self.tick)
 
+    def learn(self, names):
+        new = {k: v for k, v in names.items() if k in INDEX and self.names.get(k) != v}
+        if new:
+            self.names.update(new)
+            self.save()
+            if self.cn:
+                self.combo["values"] = [self.t("Select area", "选择区域")] + [
+                    k + " · " + self.zname(k) for k in INDEX
+                ]
+
+    def follow(self, levels):
+        """Apply the newest level-up of the first character seen in this log."""
+        if not levels:
+            return
+        if not self.who:
+            self.who = levels[-1][0]
+        mine = [lv for who, lv in levels if who == self.who]
+        if mine and mine[-1] != self.seen_level:
+            self.seen_level = mine[-1]
+            if mine[-1] != self.lv():
+                self.level.set(str(mine[-1]))
+                self.save()
+                self.sync()
+
     def move(self, z):
+        z = z.lower()
         self.zone = z if z in INDEX else ""
         self.combo.current(self.zones.index(self.zone))
         self.layout = 0
@@ -340,7 +440,7 @@ class Companion:
             )
             self.button(win, "›", lambda: self.map(1))
         if not files:
-            self.mapwindow.title("Guitu")
+            self.mapwindow.title("Homeward")
             self.pic.config(image="", text=t("No reference layout", "暂无参考图"))
             return
         self.layout = (self.layout + inc) % len(files)
@@ -462,6 +562,7 @@ class Companion:
 
 
 if __name__ == "__main__":
+    migrate()
     root = tk.Tk()
     Companion(root)
     root.mainloop()

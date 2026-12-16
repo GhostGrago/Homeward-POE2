@@ -18,3 +18,6 @@
 /notices/market-MIT.txt
 !/docs/
 !/docs/demo*.png
+!/docs/map-*.png
+!/docs/banner-*.jpg
+!/docs/social-preview.png

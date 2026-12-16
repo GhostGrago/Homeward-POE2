@@ -36,7 +36,7 @@ def wg_post(op, payload):
             "Content-Type": "application/json",
             "Origin": origin,
             "Referer": origin + "/helper/poe2/",
-            "User-Agent": "GuituCommunity/0.1",
+            "User-Agent": "HomewardPOE2/0.2",
         },
     )
     with u.build_opener(NoRedirect).open(req, timeout=8) as r:

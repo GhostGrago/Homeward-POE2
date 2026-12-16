@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from app import INDEX, MAPS, Companion, Image, area, tk
-from builds import CLASSES, extract, match_step, read_pack, validate
+from app import INDEX, MAPS, Companion, Image, area, read_log, tk
+from builds import CLASSES, extract, match_step, migrate, read_pack, validate
 from wegame import fetch_hero, wegame_share_code
 
 
@@ -20,6 +20,24 @@ class TestApp(unittest.TestCase):
             self.assertEqual(
                 [match_step(d, *args) for args in [(1,), (2, "g1_2"), (10,)]], [0, 1, 2]
             )
+
+    def test_roster(self):
+        # 1.0 ships ten classes; Templar and Marauder are not playable yet.
+        self.assertEqual(len(CLASSES), 11)
+        self.assertNotIn("Templar", CLASSES)
+        self.assertIn("Custom", CLASSES)
+
+    def test_migrate(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = Path(d) / "GuituCommunity", Path(d) / "HomewardPOE2"
+            old.mkdir()
+            (old / "prefs.json").write_text("{}")
+            migrate(new, old)
+            self.assertTrue((new / "prefs.json").exists())
+            self.assertFalse(old.exists())
+            old.mkdir()
+            migrate(new, old)  # never overwrite an existing folder
+            self.assertTrue(old.exists())
 
     def test_reject(self):
         d = read_pack(ROOT / "examples/witch.json")
@@ -48,6 +66,26 @@ class TestApp(unittest.TestCase):
             )
             self.assertEqual(area(p), "g1_2")
             self.assertIn("g1_1", extract(p))
+
+    def test_cn_log(self):
+        # Format of the CN 1.0 client (《流放之路：降临》, 2026-12-12).
+        lines = [
+            '2026/12/12 16:38:53 1 a [INFO Client 1] : 女人很嚣张（女巫）目前等级： 5',
+            '2026/12/12 17:34:20 1 a [DEBUG Client 1] Generating level 15 area "G1_5" with seed 1',
+            "2026/12/12 17:34:20 1 a [INFO Client 1] [SCENE] Set Source [(null)]",
+            "2026/12/12 17:34:20 1 a [INFO Client 1] [SCENE] Set Source [红谷]",
+            '2026/12/12 17:40:00 1 a [INFO Client 1] : 队友（武僧）目前等级： 30',
+            '2026/12/12 17:41:00 1 a [INFO Client 1] : 女人很嚣张（女巫）目前等级： 7',
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "Client.txt"
+            p.write_text("\n".join(lines), "utf8")
+            zone, names, levels = read_log(p)
+        self.assertEqual(zone, "g1_5")
+        self.assertIn(zone, INDEX)
+        self.assertEqual(names, {"g1_5": "红谷"})
+        self.assertEqual(levels[0], ("女人很嚣张", 5))
+        self.assertEqual(levels[-1], ("女人很嚣张", 7))
 
     def test_reference(self):
         from shape_match import rank, reference, winner
@@ -130,6 +168,9 @@ def smoke():
         assert not ui.pack
         ui.select("Monk")
         assert ui.i == 1
+        ui.learn({"g1_2": "克里费尔"})
+        ui.follow([("Me", 3), ("Friend", 40), ("Me", 4)])
+        assert ui.lv() == 4 and ui.zname("g1_2") == "克里费尔"
         ui.close()
         print("EN -> ZH / import / zone / map / class switch: OK")
 

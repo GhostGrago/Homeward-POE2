@@ -3,13 +3,15 @@
     "name": "the riverbank",
     "levelRange": "",
     "layouts": [],
-    "tw": "河岸"
+    "tw": "河岸",
+    "cn": "污流河畔"
   },
   "g1_town": {
     "name": "clearfell encamp.",
     "levelRange": "",
     "layouts": [],
-    "tw": "皆伐營地"
+    "tw": "皆伐營地",
+    "cn": "克里费尔营地"
   },
   "g1_2": {
     "name": "clearfell",
@@ -24,7 +26,8 @@
       "g1_2 3_2.jpg",
       "g1_2 3_3.jpg"
     ],
-    "tw": "皆伐"
+    "tw": "皆伐",
+    "cn": "克里费尔"
   },
   "g1_3": {
     "name": "mud burrow",
@@ -33,7 +36,8 @@
       "g1_3 1.jpg",
       "g1_3 2.jpg"
     ],
-    "tw": "泥沼陋居"
+    "tw": "泥沼陋居",
+    "cn": "泥穴"
   },
   "g1_4": {
     "name": "grelwood",
@@ -43,7 +47,8 @@
       "g1_4 2.jpg",
       "g1_4 3.jpg"
     ],
-    "tw": "葛瑞爾林"
+    "tw": "葛瑞爾林",
+    "cn": "韧木森林"
   },
   "g1_5": {
     "name": "red vale",
@@ -67,7 +72,8 @@
       "g1_5 1_8.jpg",
       "g1_5 1_8_1.jpg"
     ],
-    "tw": "赤谷"
+    "tw": "赤谷",
+    "cn": "红谷"
   },
   "g1_6": {
     "name": "grim tangle",
@@ -81,7 +87,8 @@
       "g1_6 1_2_1.jpg",
       "g1_6 1_2_2.jpg"
     ],
-    "tw": "纏縛陰林"
+    "tw": "纏縛陰林",
+    "cn": "阴森网道"
   },
   "g1_7": {
     "name": "cemetery of eternals",
@@ -91,7 +98,8 @@
       "g1_7 2.jpg",
       "g1_7 3.jpg"
     ],
-    "tw": "不朽帝國之墓"
+    "tw": "不朽帝國之墓",
+    "cn": "永恒园林"
   },
   "g1_8": {
     "name": "mausoleum of praetor",

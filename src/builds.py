@@ -7,7 +7,22 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-HOME = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GuituCommunity"
+DATA = Path(os.environ.get("LOCALAPPDATA", Path.home()))
+HOME = DATA / "HomewardPOE2"
+LEGACY_HOME = DATA / "GuituCommunity"  # folder name before the rename
+
+
+def migrate(home=HOME, legacy=LEGACY_HOME):
+    """Move settings from the pre-rename folder once; never overwrite."""
+    if legacy.is_dir() and not home.exists():
+        try:
+            legacy.rename(home)
+        except OSError:
+            pass
+    return home
+
+
+# The ten classes playable in 1.0 (CN server 《流放之路：降临》 1.0: 2026-12-12).
 CLASSES = {
     "Warrior": "战士",
     "Ranger": "游侠",
@@ -19,8 +34,6 @@ CLASSES = {
     "Druid": "德鲁伊",
     "Duelist": "决斗者",
     "Shadow": "暗影",
-    "Templar": "圣堂武僧",
-    "Marauder": "野蛮人",
     "Custom": "自定义",
 }
 FIELDS = ("title", "skills", "gear", "passives", "notes", "zone")

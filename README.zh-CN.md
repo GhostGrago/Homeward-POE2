@@ -1,35 +1,103 @@
-# 归途 · POE2 Companion
+<p align="center">
+  <img src="docs/banner-zh.jpg" alt="Homeward 归途 —— 把你的 BD 攻略放在游戏旁边" width="100%">
+</p>
 
-[English](README.md)  |  简体中文
+<p align="center">
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-243443?style=flat-square&logo=windows&logoColor=f7cc86">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-243443?style=flat-square&logo=python&logoColor=f7cc86">
+  <img alt="国服 1.0 已实测" src="https://img.shields.io/badge/%E5%9B%BD%E6%9C%8D-1.0%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-b8833f?style=flat-square&labelColor=101720">
+  <img alt="10 职业" src="https://img.shields.io/badge/%E8%81%8C%E4%B8%9A-10%20%E4%B8%AA-b8833f?style=flat-square&labelColor=101720">
+</p>
 
-在游戏旁边看自己的 BD 攻略，按等级提示技能、装备和天赋，进图时显示参考布局。Windows 版，运行时无需登录，也不需要购买 AI 服务。
+<p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <b>简体中文</b></p>
 
-![女巫召唤示例](docs/demo-witch.png)
+**Homeward（归途）** 是《流放之路2》的 Windows 小助手，窗口置顶在游戏旁边。导入你正在跟的 BD 攻略，它会按你的等级和所在区域显示当前该做的事——技能、装备、天赋；进图时再弹出半透明参考地图。全部本地运行：不用登录，不用账号，也不用买 AI 服务。
 
-## 不开游戏，先试一次
+已适配 **国服 1.0 正式版《流放之路：降临》**（2026 年 12 月 12 日上线）。
 
-1. 安装 [Windows 版 Python](https://www.python.org/downloads/windows/)，推荐 3.12 x64，保留 Tcl/Tk 和 Python 启动器。[下载项目 ZIP](https://github.com/GhostGrago/POE2-Companion/archive/refs/heads/main.zip)，**先解压**。
-2. 双击 **start.cmd**。第一次会创建独立环境并联网安装依赖，使用时保留控制台。
-3. 点顶部 **简体中文** → **导入攻略** → 选 **examples/witch.json** → 确认。等级改成 **10**，点 **定位阶段**，应出现「换装前后对比」。
-4. 试试导入 **examples/monk.json**，等级设为 **2**，选区域 **g1_2**，检查攻略和地图有没有一起切换。切换语言不会翻译攻略正文。
+## 功能
+
+| | |
+| --- | --- |
+| 📜 **攻略逐步提示** | 攻略整理成一个小 JSON 包导入（链接或 PDF 可以交给 AI 转换）。自动跳到你当前等级的最新步骤，当前区域有专属步骤时优先显示。 |
+| 🧭 **自动识别区域和等级** | 本地读取游戏的 `Client.txt`：进入的区域、国服官方区域名、角色升级记录。国际服和**国服 1.0 客户端**都支持。 |
+| 🗺️ **参考地图** | **第 1–4 章** 共 61 个区域、301 张布局参考图，进图自动弹出半透明窗口。可翻看不同布局，也可以点 **匹配** 和屏幕上的大地图比对（实验功能）。 |
+| ⚔️ **1.0 全部 10 个职业** | 战士、游侠、女猎手、女术士、佣兵、武僧、德鲁伊、女巫、决斗者、暗影，另有「自定义」。每个职业保存一份当前攻略。 |
+| 🔊 **语音提示（可选）** | 进入可识别区域 10 秒后，用 Windows 系统语音读出步骤标题。 |
+| 🧾 **WeGame 快照（国服可选）** | 在程序里粘贴 WeGame 角色分享链接，一次性查看装备和技能，只读不存。 |
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/demo-witch.png" width="360" alt="攻略面板"><br><sub>攻略面板 —— 红谷 · 10 级</sub></td>
+    <td align="center"><img src="docs/map-zh.png" width="300" alt="参考地图窗口"><br><sub>参考地图窗口</sub></td>
+  </tr>
+</table>
+
+## 三步上手
+
+1. 安装 [Windows 版 Python 3.12](https://www.python.org/downloads/windows/)（x64，保持勾选 *Tcl/Tk* 和 *py launcher*）。
+2. [下载 ZIP](https://github.com/GhostGrago/Homeward-POE2/archive/refs/heads/main.zip)，**先解压**，双击 **`start.cmd`**。第一次会建立独立环境并联网安装依赖，控制台窗口别关。
+3. 点 **Client.txt**：程序会自动找到正在运行的游戏日志（国服在 `WeGameApps\rail_apps\流放之路：降临(…)\logs`），之后自动记住。再点 **导入攻略** 导入你的 BD。
+
+<details>
+<summary><b>不开游戏，先试一分钟</b></summary>
+
+1. 点顶部 **简体中文** → **导入攻略** → 选 `examples/witch.json` → 确认。
+2. 等级改成 **10**，点 **定位阶段**，会显示「换装前后对比」。
+3. 再导入 `examples/monk.json`，等级设为 **2**，区域选 **g1_2**，看攻略和地图是否一起切换。切换语言不会翻译攻略正文。
+
+</details>
 
 ## 让 AI 帮你装
 
-把这段发给能操作本地文件的 AI：
+把下面这段发给能操作你电脑文件的 AI（Claude Code、Codex 等）：
 
-> 请在我的 Windows 电脑上安装 https://github.com/GhostGrago/POE2-Companion ，按仓库 AGENTS.md 先问我语言、区服、职业、等级和攻略来源，再把我给的攻略链接或 PDF 整理成本地攻略包，验证后让我预览。需要 WeGame 时教我在归途里粘贴，不要在聊天中索取分享链接、密码或验证码。
+```text
+请在我的 Windows 电脑上安装 https://github.com/GhostGrago/Homeward-POE2 ，按仓库里的 AGENTS.md 操作。
+先问我语言、区服、职业、等级和我跟的攻略，再把攻略链接或 PDF 整理成本地攻略包，验证后和我一起预览。
+需要 WeGame 时教我在程序里粘贴，不要在聊天里要分享链接、密码或验证码。
+```
 
-也可以自行照着[示例](examples/witch.json)和[格式说明](AGENTS.md#pack-format)编辑 JSON。每个职业保留一份当前攻略，替换前请留好原文件。职业栏是配置槽，不代表当前赛季已开放的职业；未列出的可选「自定义」。两份示例只演示操作。
+AI 会先问几个问题，用 `src/builds.py` 转换攻略、跑测试，再带你导入。想自己动手的话，照着 [`examples/witch.json`](examples/witch.json) 和 [格式说明](AGENTS.md#pack-format) 写 JSON 即可。
 
-## 游戏时怎么用
+## 各部分怎么连起来
 
-- **攻略**：优先显示当前区域已达到等级的最新步骤，否则显示通用步骤。没有适用步骤时预览第一步。左右箭头可翻页。手动更新等级或用快照带入。没有直接解析 PoB 或自动同步攻略网站。
-- **区域和地图**：每次启动点 **Client.txt**，选择游戏 logs 目录下的同名文件。只在本地读取末尾 128 KiB 的区域记录，不把地图等级当人物等级。识别不到可手选。半透明地图可切换布局；点击匹配后 3 秒内切回游戏，打开中央大地图，移开遮挡窗口。实验功能仅本地比对一次屏幕轮廓，不保存截图，不是实时定位。
-- **语音**：勾选后进入可识别区域，延迟 10 秒用系统语音朗读步骤标题。音色和语言取决于 Windows。
-- **WeGame（国服可选）**：复制 POE2 助手的角色分享完整 HTTPS 链接，点归途的 **WeGame**，在本机粘贴。分享码只发给 WeGame 查询角色、装备和可用技能。核对角色后确认带入等级。点 **查看快照** 重看，再次导入才刷新。时间为获取时间，未必对应游戏最新状态。分享权限或服务变化可能导致失败。
+| 来源 | 程序做什么 |
+| --- | --- |
+| **攻略包（JSON）** | 显示等级已达到的最新步骤，当前区域有专属步骤时优先；否则显示通用步骤。不解析 PoB、不同步攻略网站——攻略包是你自己掌控的摘要。 |
+| **Client.txt** | 自动从运行中的游戏（WeGame / 国际服 / Steam）找到并记住。只读末尾 128 KiB：区域 ID、国服区域名、升级记录。连接后跟随第一个出现的角色；要换角色点 **断开** 再连一次。 |
+| **参考地图** | 进入有布局图的区域时弹出。**匹配** 只在本地比对一次当前屏幕上的中央大地图，不保存截图，不是实时定位。 |
+| **WeGame（仅国服）** | 只把分享码发给 WeGame，查询一次角色、装备和技能。不保存、不要密码、不后台轮询。 |
 
-公开预览版不含私人攻略、实时市集查价、掉落估价和定制语音包。首次安装后可离线手动使用。
+## 当前状态
 
-设置和当前攻略在 `%LOCALAPPDATA%\GuituCommunity`。归途不保存分享链接和快照，粘贴后可清空剪贴板。重置前先退出并备份该目录。启动失败可在终端执行 `start.cmd` 查看提示。请勿提交个人攻略、日志或分享链接。
+- **已用国服 1.0 客户端实测。** 区域下拉框里的国服官方名称（如「红谷」）从你自己的日志学习，走过一次就会显示；未走过的区域暂显示港台译名。
+- **地图覆盖第 1–4 章**，1.0 新增的第 5–6 章暂无参考图。
+- 不包含：市集查价、物品过滤器、第三方攻略。
 
-[地图来源与授权](notices/maps-LICENSE.txt) · [区域解析致谢](notices/poe2overlay-LICENSE.txt)。非官方玩家项目。
+<details>
+<summary><b>本地数据与常见问题</b></summary>
+
+- 设置和攻略保存在 `%LOCALAPPDATA%\HomewardPOE2`（旧版的 `GuituCommunity` 文件夹会自动迁移过来）。分享链接和快照不会写入硬盘。
+- 启动失败：在终端里运行 `start.cmd` 看提示，通常是 Python 没装 Tk，或首次安装时没网。
+- 识别不到区域：确认连的是你正在玩的那个客户端的 `Client.txt`（国服 WeGame 和国际服的日志是分开的）。
+- 运行测试：`.venv\Scripts\python.exe -m unittest discover -s tests`
+- 请勿提交个人攻略、日志或分享链接。
+
+</details>
+
+## 后续计划
+
+- [ ] 第 5–6 章参考地图
+- [ ] 单文件 `.exe`，免装 Python
+- [ ] 全局快捷键显示 / 隐藏面板和地图
+- [ ] 记住地图窗口位置和透明度
+- [ ] 跑图过程中持续自动匹配布局
+
+欢迎在 [Issues](https://github.com/GhostGrago/Homeward-POE2/issues) 提建议或反馈问题。
+
+## 致谢
+
+地图布局与区域数据来自 [Exile-UI](https://github.com/Lailloken/Exile-UI)，索引工具改编自 [poe2-leveling-overlay](https://github.com/Lechkolion/poe2-leveling-overlay)，繁体名称来自 [poe2-quest-helper](https://github.com/SwordFeng2003/poe2-quest-helper)，区域解析参考 [poe2overlay](https://github.com/maluramichael/poe2overlay)，详见 [授权说明](notices/maps-LICENSE.txt)。
+
+非官方玩家项目，与 Grinding Gear Games 及腾讯无关。
