@@ -1,0 +1,8 @@
+{
+  "version":1, "class":"Monk", "name":"Monk · practice route",
+  "steps":[
+    {"level":1,"title":"Choose a main attack","skills":"Try a melee attack on a small pack. Keep one movement option.","gear":"Check weapon requirements before swapping."},
+    {"level":2,"zone":"g1_2","title":"Clearfell · check your range","notes":"Compare your opening attack with a ranged alternative."},
+    {"level":10,"title":"Review your first upgrades","passives":"Check the next requirement before allocating attributes.","gear":"Compare the main skill before and after a weapon swap."}
+  ]
+}

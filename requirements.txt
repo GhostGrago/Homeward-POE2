@@ -1,0 +1,6 @@
+Pillow>=11,<13
+pypdf>=6.10,<7
+numpy>=2,<3
+opencv-python-headless>=4.11,<6
+psutil>=6,<8
+pywin32>=308; sys_platform=="win32"
