@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-243443?style=flat-square&logo=windows&logoColor=f7cc86">
-  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-243443?style=flat-square&logo=python&logoColor=f7cc86">
+  <img alt="Standalone x64" src="https://img.shields.io/badge/Standalone-x64-243443?style=flat-square&logo=python&logoColor=f7cc86">
   <img alt="国服 1.0 已实测" src="https://img.shields.io/badge/%E5%9B%BD%E6%9C%8D-1.0%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-b8833f?style=flat-square&labelColor=101720">
   <img alt="10 职业" src="https://img.shields.io/badge/%E8%81%8C%E4%B8%9A-10%20%E4%B8%AA-b8833f?style=flat-square&labelColor=101720">
 </p>
@@ -35,14 +35,14 @@
 
 ## 三步上手
 
-1. 安装 [Windows 版 Python 3.12](https://www.python.org/downloads/windows/)（x64，保持勾选 *Tcl/Tk* 和 *py launcher*）。
-2. [下载 ZIP](https://github.com/GhostGrago/Homeward-POE2/archive/refs/heads/main.zip)，**先解压**，双击 **`start.cmd`**。第一次会建立独立环境并联网安装依赖，控制台窗口别关。
+1. **[下载 Homeward-POE2.exe](https://github.com/GhostGrago/Homeward-POE2/releases/latest/download/Homeward-POE2.exe)**（Windows x64，免装 Python）。[校验文件](https://github.com/GhostGrago/Homeward-POE2/releases/latest/download/SHA256SUMS.txt)
+2. 双击 EXE，稍等几秒，点顶部 **简体中文**。首次导入攻略时默认打开内置示例目录。
 3. 点 **Client.txt**：程序会自动找到正在运行的游戏日志（国服在 `WeGameApps\rail_apps\流放之路：降临(…)\logs`），之后自动记住。再点 **导入攻略** 导入你的 BD。
 
 <details>
 <summary><b>不开游戏，先试一分钟</b></summary>
 
-1. 点顶部 **简体中文** → **导入攻略** → 选 `examples/witch.json` → 确认。
+1. **导入攻略** → 选 `examples/witch.json` → 确认。
 2. 等级改成 **10**，点 **定位阶段**，会显示「换装前后对比」。
 3. 再导入 `examples/monk.json`，等级设为 **2**，区域选 **g1_2**，看攻略和地图是否一起切换。切换语言不会翻译攻略正文。
 
@@ -58,7 +58,7 @@
 需要 WeGame 时教我在程序里粘贴，不要在聊天里要分享链接、密码或验证码。
 ```
 
-AI 会先问几个问题，用 `src/builds.py` 转换攻略、跑测试，再带你导入。想自己动手的话，照着 [`examples/witch.json`](examples/witch.json) 和 [格式说明](AGENTS.md#pack-format) 写 JSON 即可。
+AI 会先问几个问题，帮你整理攻略并用 EXE 校验，再带你导入。想自己动手的话，照着 [`examples/witch.json`](examples/witch.json) 和 [格式说明](AGENTS.md#pack-format) 写 JSON 即可。
 
 ## 各部分怎么连起来
 
@@ -79,7 +79,7 @@ AI 会先问几个问题，用 `src/builds.py` 转换攻略、跑测试，再带
 <summary><b>本地数据与常见问题</b></summary>
 
 - 设置和攻略保存在 `%LOCALAPPDATA%\HomewardPOE2`（旧版的 `GuituCommunity` 文件夹会自动迁移过来）。分享链接和快照不会写入硬盘。
-- 启动失败：在终端里运行 `start.cmd` 看提示，通常是 Python 没装 Tk，或首次安装时没网。
+保留 EXE 即可，设置与攻略保存在本机。更新时退出旧版，再运行新版 EXE。源码开发者可安装 Python 3.12 x64（含 Tk）并运行 `start.cmd`。
 - 识别不到区域：确认连的是你正在玩的那个客户端的 `Client.txt`（国服 WeGame 和国际服的日志是分开的）。
 - 运行测试：`.venv\Scripts\python.exe -m unittest discover -s tests`
 - 请勿提交个人攻略、日志或分享链接。
@@ -89,12 +89,22 @@ AI 会先问几个问题，用 `src/builds.py` 转换攻略、跑测试，再带
 ## 后续计划
 
 - [ ] 第 5–6 章参考地图
-- [ ] 单文件 `.exe`，免装 Python
+- [x] 单文件 `.exe`，免装 Python
 - [ ] 全局快捷键显示 / 隐藏面板和地图
 - [ ] 记住地图窗口位置和透明度
 - [ ] 跑图过程中持续自动匹配布局
 
 欢迎在 [Issues](https://github.com/GhostGrago/Homeward-POE2/issues) 提建议或反馈问题。
+
+## 从源码构建
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.3
+.\.venv\Scripts\python.exe build-windows.py
+```
+
+`dist/Homeward-POE2.exe` · `dist/SHA256SUMS.txt` · `Homeward-POE2.exe --licenses`
 
 ## 致谢
 

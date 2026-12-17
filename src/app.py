@@ -9,10 +9,10 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageTk
 
-from builds import CLASSES, HOME, match_step, migrate, read_pack, write
+from builds import CLASSES, HOME, RESOURCES, match_step, migrate, read_pack, write
 from wegame import fetch_hero
 
-MAPS = Path(__file__).resolve().parents[1] / "maps"
+MAPS = RESOURCES / "maps"
 INDEX = json.loads((MAPS / "index.json").read_text("utf-8-sig"))
 BG = "#101720"
 GOLD = "#f7cc86"
@@ -296,7 +296,10 @@ class Companion:
         self.body.config(state="disabled")
 
     def import_pack(self):
-        p = filedialog.askopenfilename(filetypes=[("JSON", "*.json")])
+        p = filedialog.askopenfilename(
+            initialdir=str(RESOURCES / "examples") if not self.pack else None,
+            filetypes=[("JSON", "*.json")],
+        )
         if not p:
             return
         try:
@@ -561,8 +564,12 @@ class Companion:
         text.config(state="disabled")
 
 
-if __name__ == "__main__":
+def main():
     migrate()
     root = tk.Tk()
     Companion(root)
     root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

@@ -21,3 +21,4 @@
 !/docs/map-*.png
 !/docs/banner-*.jpg
 !/docs/social-preview.png
+!/build-windows.py

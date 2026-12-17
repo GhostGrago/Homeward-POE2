@@ -4,9 +4,11 @@ import argparse
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+RESOURCES = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 DATA = Path(os.environ.get("LOCALAPPDATA", Path.home()))
 HOME = DATA / "HomewardPOE2"
 LEGACY_HOME = DATA / "GuituCommunity"  # folder name before the rename

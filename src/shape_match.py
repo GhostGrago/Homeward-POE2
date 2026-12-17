@@ -7,7 +7,9 @@ import cv2
 import numpy as np
 from PIL import Image, ImageGrab
 
-FOLDER = Path(__file__).resolve().parents[1] / "maps"
+from builds import RESOURCES
+
+FOLDER = RESOURCES / "maps"
 
 
 def foreground():

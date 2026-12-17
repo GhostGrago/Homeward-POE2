@@ -11,7 +11,25 @@ Speak the player's language. Do not publish, push, or change game files during s
 3. Which **one** guide should we follow: public URL, local PDF, Markdown/text, existing JSON, or an example? What goal matters most?
 4. Manual area selection or local Client.txt? Optional WeGame snapshot (CN only)? Do not ask for the share itself.
 
-## Set up
+## Windows x64: default installation (no Python)
+
+Download Homeward-POE2.exe and SHA256SUMS.txt from the [latest release](https://github.com/GhostGrago/Homeward-POE2/releases/latest) into a new folder. Compare Get-FileHash -Algorithm SHA256 before launching. Do not overwrite an existing install. Use the commands below from that folder; no Python, pip, game access or admin rights required. The windowed app reports CLI success via exit code 0. Wait for each process. Use simple relative paths or quote each path with spaces. Only extract with consent; choose a fresh output filename. Prepare the JSON per Pack format, then validate before opening the GUI.
+
+~~~powershell
+function Invoke-Homeward([string[]]$Options) {
+    $p = Start-Process .\Homeward-POE2.exe -ArgumentList $Options -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "Homeward failed: $($p.ExitCode)" }
+}
+Invoke-Homeward -Options @('--self-test')
+# Optional, only if guide.pdf is supplied:
+Invoke-Homeward -Options @('--extract','guide.pdf','guide.txt')
+# After creating build.json:
+Invoke-Homeward -Options @('--validate','build.json')
+~~~
+
+Skip source setup below unless the player requests development mode. The privacy and guide-handling rules below apply to both modes.
+
+## Set up from source
 
 - On Windows use Python 3.12 with Tk. Inspect an existing folder before cloning; don't overwrite it. Otherwise clone https://github.com/GhostGrago/Homeward-POE2 and work from that folder. Review start.cmd and requirements.txt. With the player's consent run start.cmd to create .venv, install dependencies and open the UI. No admin access required.
 - Use the local interpreter below. In PowerShell prepend .\ to executable paths. Run the tests before importing. Use a fresh ignored private/ folder or a new filename for personalized work. Never stage these files.

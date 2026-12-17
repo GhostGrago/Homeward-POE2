@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-243443?style=flat-square&logo=windows&logoColor=f7cc86">
-  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-243443?style=flat-square&logo=python&logoColor=f7cc86">
+  <img alt="Standalone x64" src="https://img.shields.io/badge/Standalone-x64-243443?style=flat-square&logo=python&logoColor=f7cc86">
   <img alt="Path of Exile 2 1.0" src="https://img.shields.io/badge/PoE2-1.0-b8833f?style=flat-square&labelColor=101720">
   <img alt="CN server 1.0 tested" src="https://img.shields.io/badge/CN%20server-1.0%20tested-b8833f?style=flat-square&labelColor=101720">
 </p>
@@ -33,8 +33,8 @@
 
 ## Quick start
 
-1. Install [Python 3.12 for Windows](https://www.python.org/downloads/windows/) (x64, keep *Tcl/Tk* and the *py launcher* ticked).
-2. [Download the ZIP](https://github.com/GhostGrago/Homeward-POE2/archive/refs/heads/main.zip), **extract it**, and double-click **`start.cmd`**. The first launch creates a private `.venv` and installs dependencies — keep the console open.
+1. **[Download Homeward-POE2.exe](https://github.com/GhostGrago/Homeward-POE2/releases/latest/download/Homeward-POE2.exe)** for Windows x64. No Python installation required. [SHA-256](https://github.com/GhostGrago/Homeward-POE2/releases/latest/download/SHA256SUMS.txt)
+2. Double-click the EXE and allow a few seconds to unpack. The first **Import JSON** dialog opens the bundled examples folder.
 3. Click **Client.txt**. Homeward finds the log of a running game (or a default install) and remembers it. Then import your guide with **Import JSON**.
 
 <details>
@@ -57,7 +57,7 @@ Turn my guide URL or PDF into a local build pack, validate it and preview it wit
 Never ask for passwords or my WeGame share link in chat.
 ```
 
-The assistant asks a few questions, converts your guide with `src/builds.py`, runs the tests and walks you through importing. Prefer to do it yourself? Copy [`examples/monk.json`](examples/monk.json) and follow the [pack format](AGENTS.md#pack-format).
+The assistant asks a few questions, prepares a build pack and validates it with the EXE and walks you through importing. Prefer to do it yourself? Copy [`examples/monk.json`](examples/monk.json) and follow the [pack format](AGENTS.md#pack-format).
 
 ## How it connects
 
@@ -78,7 +78,7 @@ The assistant asks a few questions, converts your guide with `src/builds.py`, ru
 <summary><b>Your data & troubleshooting</b></summary>
 
 - Settings and active packs live in `%LOCALAPPDATA%\HomewardPOE2` (an older `GuituCommunity` folder is moved there automatically). Share links and snapshots are never written to disk.
-- Startup fails? Run `start.cmd` from a terminal and read the message — usually Python without Tk, or no internet on first install.
+Keep just the EXE. Preferences and imported guides live outside it. To update, close the old app and run the new EXE. Source developers can install Python 3.12 x64 with Tk and run `start.cmd`.
 - No area detected? Make sure you linked the `Client.txt` of the client you are playing (WeGame and the international client keep separate logs).
 - Tests: `.venv\Scripts\python.exe -m unittest discover -s tests`
 - Never commit personal guides, logs or share links.
@@ -88,12 +88,22 @@ The assistant asks a few questions, converts your guide with `src/builds.py`, ru
 ## Roadmap
 
 - [ ] Reference layouts for Acts 5–6
-- [ ] One-file `.exe` release (no Python install)
+- [x] One-file `.exe` release (no Python install)
 - [ ] Global hotkey to show/hide the panel and map
 - [ ] Remember map window position and opacity
 - [ ] Continuous map matching while you explore
 
 Ideas and bug reports are welcome in [Issues](https://github.com/GhostGrago/Homeward-POE2/issues).
+
+## Build from source
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.3
+.\.venv\Scripts\python.exe build-windows.py
+```
+
+`dist/Homeward-POE2.exe` · `dist/SHA256SUMS.txt` · `Homeward-POE2.exe --licenses`
 
 ## Credits
 
